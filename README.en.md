@@ -16,14 +16,14 @@ Most AI vendors expose **no quota API**, so the app works differently: give each
 
 ![Horizontal layout](preview_horizontal.png)
 
-## What's new in v1.8.5
+## What's new in v1.8.6
 
-- [Download v1.8.5 for Windows x64](https://github.com/henry-jia/AIQuotaMonitor/releases/download/v1.8.5/AIQuotaMonitor.exe) · [GitHub release](https://github.com/henry-jia/AIQuotaMonitor/releases/tag/v1.8.5). This self-contained executable requires WebView2 Runtime.
-- **Kimi sign-in fix.** Cards configured with Kimi's subscription page now start sign-in on the Kimi homepage, where the sign-in button responds.
-- **Title-bar clock.** The upper-right clock shows local time in 24-hour format and updates each minute.
-- **Refresh scope and status.** A card's refresh button updates only that service. The status below the title names the service being refreshed or shows “Refreshing All”.
+- [Download v1.8.6 for Windows x64](https://github.com/henry-jia/AIQuotaMonitor/releases/download/v1.8.6/AIQuotaMonitor.exe) · [GitHub release](https://github.com/henry-jia/AIQuotaMonitor/releases/tag/v1.8.6). This self-contained executable requires WebView2 Runtime.
+- **Automatic refresh recovery.** Each service scrape now has an overall timeout. A stuck Codex or WebView2 call no longer blocks automatic refreshes for subsequent services such as Kimi and GLM.
+- **Visible failures and automatic retry.** The browser session is rebuilt after a timeout. The card keeps its last good data with a warning, and the next scheduled refresh retries automatically.
+- **More resilient sign-in persistence.** Cookie saves support cancellation and use unique atomic-write temporary files, preventing old and new browser sessions from blocking each other during recovery.
 
-See the complete [v1.8.5 release notes](docs/releases/v1.8.5.md). Daily Codex Credits history is documented in the [v1.8.4 release notes](docs/releases/v1.8.4.md).
+See the complete [v1.8.6 release notes](docs/releases/v1.8.6.md). Kimi sign-in and refresh-status improvements are documented in the [v1.8.5 release notes](docs/releases/v1.8.5.md).
 
 ## Features
 
@@ -35,7 +35,7 @@ See the complete [v1.8.5 release notes](docs/releases/v1.8.5.md). Daily Codex Cr
 - **Time-pace baseline**: a tick on each bar marks where usage *should* be if you consumed evenly (50% at half of a 5-hour window, 57% on day 4 of a 7-day window). White tick with dark edge = on/under pace (healthy); red core with white edge = ahead of pace (ration it). Window length is inferred from the rule label (`5 hour`→5h, `7 day`/`week`→7d, `month`→30d; fallback: nearest bucket from remaining time). Global toggle in settings
 - Tiered **reset countdown warnings**: short windows (≤24h, e.g. 5h) turn yellow at ≤1h and orange-red at ≤30min; long windows (7d/30d) yellow at ≤24h and orange-red at ≤2h; **subscription expiry** yellow at ≤5 days, orange-red at ≤1 day
 - Vertical / horizontal layouts; window auto-sizes to content
-- Scheduled auto-refresh (default 5 min, global or per-service), sequential in background, never blocks the UI; **page-load timeout is configurable** (global settings, default 30s — raise it for slow-rendering sites)
+- Scheduled auto-refresh (default 5 min, global or per-service), sequential in background, never blocks the UI; **page-load timeout is configurable** (global settings, default 30s — raise it for slow-rendering sites); an overall per-service timeout rebuilds a stuck browser session and continues the queue
 - The title-bar ⟳ refreshes all enabled, unpaused services. **A card's ⟳ refreshes only that service.** The status names the active service or shows “Refreshing All”
 - **Pause scraping**: title-bar ⏸ pauses globally (also in right-click/tray menu), per-card ⏸ pauses one service — paused services are **never contacted** (useful during risk-control-sensitive periods), while countdowns and the baseline tick keep updating locally every minute; resume triggers an immediate catch-up scrape
 - Right-click menu + system tray: refresh / pause / always-on-top / layout / language / settings / show-hide / exit; **single left click on the tray icon always summons** (covered or hidden, it shows and raises to front, never hides — hide via the title-bar button or the menus)

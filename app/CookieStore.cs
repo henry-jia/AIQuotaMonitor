@@ -26,8 +26,6 @@ internal readonly record struct CookiePersistenceResult(bool Success, string? Er
 /// </summary>
 public static class CookieStore
 {
-    private static readonly SemaphoreSlim IoLock = new(1, 1);
-
     private sealed record SavedCookie(
         string Name, string Value, string Domain, string Path,
         DateTime Expires, bool IsHttpOnly, bool IsSecure,
@@ -38,12 +36,14 @@ public static class CookieStore
         "AIQuotaMonitor", "cookies.dat");
 
     /// <summary>导出全部 Cookie 并加密存盘。失败不打断抓取，但返回安全错误码并写 Trace。</summary>
-    internal static async Task<CookiePersistenceResult> SaveAsync(CoreWebView2 wv, string? storePath = null)
+    internal static async Task<CookiePersistenceResult> SaveAsync(CoreWebView2 wv, string? storePath = null,
+        CancellationToken ct = default)
     {
-        await IoLock.WaitAsync();
         try
         {
+            ct.ThrowIfCancellationRequested();
             var cookies = await wv.CookieManager.GetCookiesAsync(null);
+            ct.ThrowIfCancellationRequested();
             var list = new List<SavedCookie>(cookies.Count);
             foreach (var c in cookies)
             {
@@ -63,18 +63,15 @@ public static class CookieStore
             Trace.TraceError("[CookieStore] Save failed: {0}", ex.GetType().Name);
             return CookiePersistenceResult.Failed(ex);
         }
-        finally
-        {
-            IoLock.Release();
-        }
     }
 
     /// <summary>引擎初始化后调用：把上次保存且尚未过期的 Cookie 还原进 CookieManager。</summary>
-    internal static async Task<CookiePersistenceResult> RestoreAsync(CoreWebView2 wv, string? storePath = null)
+    internal static async Task<CookiePersistenceResult> RestoreAsync(CoreWebView2 wv, string? storePath = null,
+        CancellationToken ct = default)
     {
-        await IoLock.WaitAsync();
         try
         {
+            ct.ThrowIfCancellationRequested();
             string path = storePath ?? StorePath;
             if (!File.Exists(path)) return CookiePersistenceResult.Ok();
             var bytes = ReadProtected(path);
@@ -99,10 +96,6 @@ public static class CookieStore
             Trace.TraceError("[CookieStore] Restore failed: {0}", ex.GetType().Name);
             return CookiePersistenceResult.Failed(ex);
         }
-        finally
-        {
-            IoLock.Release();
-        }
     }
 
     internal static bool ShouldRestore(bool isSession, DateTime expires, DateTime now) =>
@@ -113,10 +106,17 @@ public static class CookieStore
         var encrypted = System.Security.Cryptography.ProtectedData.Protect(
             plaintext, null, System.Security.Cryptography.DataProtectionScope.CurrentUser);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        string tempPath = path + ".tmp";
-        File.WriteAllBytes(tempPath, encrypted);
-        if (File.Exists(path)) File.Replace(tempPath, path, null);
-        else File.Move(tempPath, path);
+        string tempPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllBytes(tempPath, encrypted);
+            if (File.Exists(path)) File.Replace(tempPath, path, null);
+            else File.Move(tempPath, path);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
     }
 
     internal static byte[] ReadProtected(string path)

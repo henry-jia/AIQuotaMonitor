@@ -360,7 +360,7 @@ public sealed class ScrapeEngine
         {
             // 所有结果都保存：登录重定向、页面改版、单条规则失败期间也可能刷新认证票据。
             // 服务端失效的 Cookie 即使保存也不会重新生效，因此不会绕过服务端过期策略。
-            if (wv != null) await CookieStore.SaveAsync(wv, cookiePath);
+            if (wv != null) await CookieStore.SaveAsync(wv, cookiePath, ct);
             _scrapeLock.Release();
         }
         return result;

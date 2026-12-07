@@ -29,6 +29,10 @@ var settingsCreditsChecks = SettingsCreditsTests.Run();
 checks += settingsCreditsChecks.Checks;
 failures.AddRange(settingsCreditsChecks.Failures);
 foreach (var failure in settingsCreditsChecks.Failures) Console.Error.WriteLine(failure);
+var refreshRecoveryChecks = await RefreshRecoveryTests.RunAsync();
+checks += refreshRecoveryChecks.Checks;
+failures.AddRange(refreshRecoveryChecks.Failures);
+foreach (var failure in refreshRecoveryChecks.Failures) Console.Error.WriteLine(failure);
 if (args.Contains("--card-login-only"))
 {
     Console.WriteLine($"{(failures.Count == 0 ? "PASS" : "FAIL")} card login {checks - failures.Count}/{checks}");

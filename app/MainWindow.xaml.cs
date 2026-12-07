@@ -406,8 +406,12 @@ public partial class MainWindow : Window
                 ServiceScrapeResult res;
                 try
                 {
-                    res = await Engine.ScrapeAsync(svc, fetchSub,
-                        timeoutSeconds: _config.ScrapeTimeoutSeconds, ct: _shutdownCts.Token);
+                    var engine = Engine;
+                    res = await ScrapeRecovery.RunAsync(svc,
+                        ct => engine.ScrapeAsync(svc, fetchSub,
+                            timeoutSeconds: _config.ScrapeTimeoutSeconds, ct),
+                        ScrapeRecovery.OverallTimeout(_config.ScrapeTimeoutSeconds, svc.ExtraWaitSeconds),
+                        ResetEngine, _shutdownCts.Token);
                 }
                 catch (OperationCanceledException) when (_exiting)
                 {
@@ -470,6 +474,13 @@ public partial class MainWindow : Window
     {
         if (_config.Services.Contains(service)) return service;
         return service.Id == null ? null : _config.Services.FirstOrDefault(s => s.Id == service.Id);
+    }
+
+    private void ResetEngine()
+    {
+        var previous = _engine;
+        _engine = null;
+        previous?.Dispose();
     }
 
     private void SetBusy(ServiceConfig? service, bool all = false)

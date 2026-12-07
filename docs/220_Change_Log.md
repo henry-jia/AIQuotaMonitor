@@ -1,5 +1,19 @@
 # Change Log
 
+## [20261207] Release v1.8.6
+- **類型**：Release
+- **影響範圍**：assembly/file/package versions, bilingual README, release notes, local and GitHub Windows x64 assets
+- **內容**：Ship the automatic-refresh recovery fix as v1.8.6. Updated all application version fields to 1.8.6.0, moved README downloads and what's-new sections to the new release, and documented the overall scrape timeout, browser-session recovery, visible stale-data errors, and cookie-persistence changes.
+- **關聯文件**：`app/AIQuotaMonitor.csproj`, `app/ScrapeRecovery.cs`, `app/MainWindow.xaml.cs`, `app/CookieStore.cs`, `README.md`, `README.en.md`, `docs/releases/v1.8.6.md`, `docs/220_Change_Log.md`, `publish/`, `publish_stage/`
+- **操作人**：Kimi
+
+## [20261207] Recover automatic refresh after a hung scrape
+- **類型**：Bug Fix
+- **影響範圍**：refresh queue, overall scrape timeout, WebView2 session recovery, cookie persistence, regression tests
+- **內容**：Bound the complete per-service scrape rather than only navigation. A hung WebView2 or Codex Credits operation is canceled and its browser engine replaced, then the queue continues with subsequent services and shows a stale-data error for the affected card. Cookie saves support cancellation and unique atomic-write temporary files so late work cannot block the replacement engine through a global lock.
+- **關聯文件**：`app/ScrapeRecovery.cs`, `app/MainWindow.xaml.cs`, `app/ScrapeEngine.cs`, `app/CookieStore.cs`, `app/I18n.cs`, `tests/AIQuotaMonitor.RegressionTests/RefreshRecoveryTests.cs`, `tests/AIQuotaMonitor.RegressionTests/Program.cs`
+- **操作人**：Kimi
+
 ## [20261113] Release v1.8.4
 - **類型**：Release
 - **影響範圍**：assembly/file/package versions, bilingual README, release notes, local and GitHub Windows x64 assets
