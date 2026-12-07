@@ -31,6 +31,11 @@
             <DockPanel Margin="17,3,0,0">
                 <TextBlock x:Name="RefreshTimeText" DockPanel.Dock="Right" Foreground="#6A6A75" FontSize="9.5"
                            VerticalAlignment="Center" Visibility="Collapsed"/>
+                <Border x:Name="FreePlanBadge" Margin="0,0,6,0" Padding="5,1" CornerRadius="4"
+                        Background="#24F0B35B" BorderBrush="#66F0B35B" BorderThickness="1"
+                        VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock x:Name="FreePlanBadgeText" Foreground="#FFF0B35B" FontSize="9.5" FontWeight="SemiBold"/>
+                </Border>
                 <TextBlock x:Name="SubText" Foreground="#8A8A95" FontSize="10.5" Visibility="Collapsed"/>
             </DockPanel>
             <TextBlock x:Name="BonusText" Margin="17,2,0,0" Foreground="#8A8A95" FontSize="10.5"

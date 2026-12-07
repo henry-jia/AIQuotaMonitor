@@ -1,5 +1,19 @@
 # Change Log
 
+## [20261207] Release v1.8.7
+- **類型**：Release
+- **影響範圍**：assembly/file/package versions, bilingual README, release notes, local and GitHub Windows x64 assets
+- **內容**：Ship ChatGPT Free account identification as v1.8.7. Updated all application version fields to 1.8.7.0, moved README downloads and what's-new sections to the new release, and documented the Usage plan scan, Billing merge, amber badge, persistence, and validation coverage.
+- **關聯文件**：`app/AIQuotaMonitor.csproj`, `app/ScrapeEngine.cs`, `app/Models.cs`, `app/ServiceCard.xaml`, `app/ServiceCard.xaml.cs`, `README.md`, `README.en.md`, `docs/releases/v1.8.7.md`, `docs/220_Change_Log.md`, `publish/`, `publish_stage/`
+- **操作人**：Kimi
+
+## [20261207] Identify ChatGPT Free accounts
+- **類型**：Feature
+- **影響範圍**：ChatGPT Usage plan scanning, Usage/Billing subscription merge, service-card badge, localization, regression/DOM/screenshot tests
+- **內容**：Read the current ChatGPT plan from the Usage page's Your plan section and preserve it while merging Billing expiry and renewal data. Show an amber Free badge with a localized explanation for ChatGPT Free accounts, keep paid cards unchanged, and retain the plan through subscription caching and last-good snapshots.
+- **關聯文件**：`app/ScrapeEngine.cs`, `app/Models.cs`, `app/ServiceCard.xaml`, `app/ServiceCard.xaml.cs`, `app/I18n.cs`, `app/ChatGptDomSmoke.cs`, `app/TestShot.cs`, `tests/AIQuotaMonitor.RegressionTests/ServiceCardPlanTests.cs`, `tests/AIQuotaMonitor.RegressionTests/Program.cs`
+- **操作人**：Kimi
+
 ## [20261207] Release v1.8.6
 - **類型**：Release
 - **影響範圍**：assembly/file/package versions, bilingual README, release notes, local and GitHub Windows x64 assets

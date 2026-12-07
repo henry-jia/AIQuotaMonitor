@@ -248,9 +248,11 @@ public class QuotaRule : ObservableObject
 
 public enum ScrapeStatus { Ok, NeedLogin, Error }
 
-/// <summary>订阅信息：到期时间与自动续费状态（页面智能扫描，无需配置规则）。</summary>
+/// <summary>订阅信息：方案、到期时间与自动续费状态（页面智能扫描，无需配置规则）。</summary>
 public class SubscriptionInfo
 {
+    /// <summary>页面显示的当前方案，如 ChatGPT Free；null = 未识别。</summary>
+    public string? PlanName;
     // DateTimeOffset 保留时区信息：lastgood 跨机器/时区还原后到期天数计算仍正确
     public DateTimeOffset? ExpireAt;
     /// <summary>true 开 / false 关 / null 未识别。</summary>

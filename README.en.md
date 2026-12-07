@@ -16,14 +16,14 @@ Most AI vendors expose **no quota API**, so the app works differently: give each
 
 ![Horizontal layout](preview_horizontal.png)
 
-## What's new in v1.8.6
+## What's new in v1.8.7
 
-- [Download v1.8.6 for Windows x64](https://github.com/henry-jia/AIQuotaMonitor/releases/download/v1.8.6/AIQuotaMonitor.exe) · [GitHub release](https://github.com/henry-jia/AIQuotaMonitor/releases/tag/v1.8.6). This self-contained executable requires WebView2 Runtime.
-- **Automatic refresh recovery.** Each service scrape now has an overall timeout. A stuck Codex or WebView2 call no longer blocks automatic refreshes for subsequent services such as Kimi and GLM.
-- **Visible failures and automatic retry.** The browser session is rebuilt after a timeout. The card keeps its last good data with a warning, and the next scheduled refresh retries automatically.
-- **More resilient sign-in persistence.** Cookie saves support cancellation and use unique atomic-write temporary files, preventing old and new browser sessions from blocking each other during recovery.
+- [Download v1.8.7 for Windows x64](https://github.com/henry-jia/AIQuotaMonitor/releases/download/v1.8.7/AIQuotaMonitor.exe) · [GitHub release](https://github.com/henry-jia/AIQuotaMonitor/releases/tag/v1.8.7). This self-contained executable requires WebView2 Runtime.
+- **ChatGPT Free account badge.** Accounts whose Usage page shows `ChatGPT Free` now have an amber `Free` badge in the subscription row; paid plans such as Plus remain unchanged.
+- **Reliable plan merging.** The current Usage plan is merged with Billing expiry and renewal data, while subscription caching and last-good snapshots preserve Free.
+- **No configuration migration.** Existing ChatGPT services work unchanged and show Free after the next subscription refresh.
 
-See the complete [v1.8.6 release notes](docs/releases/v1.8.6.md). Kimi sign-in and refresh-status improvements are documented in the [v1.8.5 release notes](docs/releases/v1.8.5.md).
+See the complete [v1.8.7 release notes](docs/releases/v1.8.7.md). Automatic-refresh stall recovery is documented in the [v1.8.6 release notes](docs/releases/v1.8.6.md).
 
 ## Features
 
@@ -48,6 +48,7 @@ See the complete [v1.8.6 release notes](docs/releases/v1.8.6.md). Kimi sign-in a
 - Shared WebView2 user-data folder (`%LOCALAPPDATA%\AIQuotaMonitor\WebView2UserData`) — **one login per domain**; a per-service **"Isolated session (multi-account)"** toggle gives that service its own profile and cookie store, so **multiple accounts at the same provider** can be monitored side by side (each signs in once); cookies (including session cookies) are saved after every scrape outcome, when the login window closes, and on graceful exit, using DPAPI encryption plus atomic replacement, then restored on startup
 - **Bonus usage resets** (Codex "Usage limit resets", GLM "用量重置额度"): the card shows the available count and earliest expiry (turns yellow within 24 hours); GLM's per-entry expiry lives behind the "重置管理" dialog, which the scraper opens and closes automatically; expired entries are hidden
 - **Codex Credits monitoring**: a green balance bar below weekly usage shows balance, consumption, and automatic-reload state; each service has its own **Credits limit** (default **62500**). Entries persist locally, hovering shows non-zero daily usage for the last seven days, and clicking opens a daily chart with adjustable dates
+- **ChatGPT Free identification**: reads the current Usage plan and shows an amber `Free` badge in the subscription row; the plan survives Billing merges, subscription caching, and last-good snapshots
 - **English / 中文 UI** (follows system by default, quick-switch via right-click menu)
 
 ## Quick start

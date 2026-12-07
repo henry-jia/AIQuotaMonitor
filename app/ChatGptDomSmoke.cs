@@ -54,11 +54,11 @@ internal static class ChatGptDomSmoke
                 finally { wv.NavigationCompleted -= OnNavigation; }
             }
 
-            async Task CheckSubscription(string name, string body, DateTime? expiry, bool? auto)
+            async Task CheckSubscription(string name, string body, DateTime? expiry, bool? auto, string? plan = null)
             {
                 await Navigate(body);
                 var sub = await engine.ScanSubscriptionAsync(wv, service, timeout.Token);
-                checks[name] = sub?.ExpireAt?.LocalDateTime == expiry && sub?.AutoRenew == auto;
+                checks[name] = sub?.ExpireAt?.LocalDateTime == expiry && sub?.AutoRenew == auto && sub?.PlanName == plan;
             }
 
             const string canceled = "Your plan is canceled and won't renew. You'll continue to have access to ChatGPT Pro 200 until";
@@ -72,6 +72,8 @@ internal static class ChatGptDomSmoke
                 new DateTime(2026, 10, 19), false);
             await CheckSubscription("unrelated-until-date", "<section>ChatGPT Pro 200</section><aside>Support available until Oct 30, 2026</aside>", null, null);
             await CheckSubscription("credits-reload-is-not-subscription", "<section>Credits 62,500 credits remaining <div>Automatic reload <input type='checkbox' checked></div></section>", null, null);
+            await CheckSubscription("usage-free-plan", "<h1>Usage</h1><section><h2>Your plan</h2><p>ChatGPT Free</p><p>$0 / month</p><button>View plans</button></section><section><h2>Plan limits</h2><p>To increase usage, upgrade your plan</p></section>", null, null, "ChatGPT Free");
+            await CheckSubscription("usage-paid-plan", "<h1>Usage</h1><section><h2>Your plan</h2><p>ChatGPT Plus</p><p>$20 / month</p><button>Manage subscription</button></section>", null, null, "ChatGPT Plus");
 
             async Task CheckResets(string name, string body, params string?[] dates)
             {
@@ -170,7 +172,7 @@ internal static class ChatGptDomSmoke
             host?.Close();
         }
 
-        bool success = errorCode == null && checks.Count == 25 && checks.Values.All(v => v);
+        bool success = errorCode == null && checks.Count == 27 && checks.Values.All(v => v);
         string fullOutputPath = Path.GetFullPath(outputPath);
         Directory.CreateDirectory(Path.GetDirectoryName(fullOutputPath)!);
         File.WriteAllText(fullOutputPath, JsonSerializer.Serialize(new { success, checks, errorCode },

@@ -21,6 +21,10 @@ var creditCardChecks = ServiceCardCreditsTests.Run();
 checks += creditCardChecks.Checks;
 failures.AddRange(creditCardChecks.Failures);
 foreach (var failure in creditCardChecks.Failures) Console.Error.WriteLine(failure);
+var planCardChecks = ServiceCardPlanTests.Run();
+checks += planCardChecks.Checks;
+failures.AddRange(planCardChecks.Failures);
+foreach (var failure in planCardChecks.Failures) Console.Error.WriteLine(failure);
 var creditHistoryChecks = CreditHistoryWindowTests.Run();
 checks += creditHistoryChecks.Checks;
 failures.AddRange(creditHistoryChecks.Failures);
@@ -265,6 +269,15 @@ if (ScrapeEngine.GetSubscriptionUrl(new ServiceConfig { Url = "https://chatgpt.c
     ScrapeEngine.GetSubscriptionUrl(new ServiceConfig { Url = "https://example.com/settings/usage" }) != null ||
     ScrapeEngine.GetSubscriptionUrl(new ServiceConfig { Url = "invalid-url" }) != null)
     failures.Add("Automatic Billing navigation must preserve explicit overrides and apply only to the exact ChatGPT host.");
+
+checks++;
+var usagePlan = new SubscriptionInfo { PlanName = "ChatGPT Free" };
+var billingPlan = new SubscriptionInfo { ExpireAt = new DateTimeOffset(now.AddDays(-1)), AutoRenew = false };
+var mergedPlan = ScrapeEngine.MergeSubscriptionInfo(usagePlan, billingPlan);
+var mergedWithoutBilling = ScrapeEngine.MergeSubscriptionInfo(usagePlan, null);
+if (mergedPlan?.PlanName != "ChatGPT Free" || mergedPlan.ExpireAt != billingPlan.ExpireAt ||
+    mergedPlan.AutoRenew != false || mergedWithoutBilling?.PlanName != "ChatGPT Free")
+    failures.Add("ChatGPT Usage plan data must survive Billing merges and a missing Billing result.");
 
 // 智谱 GLM：页面直显「1次 未使用」「周额度 1次」，无到期时间，有「重置管理」按钮
 checks++;

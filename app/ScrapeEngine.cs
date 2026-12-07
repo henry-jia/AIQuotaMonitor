@@ -79,6 +79,18 @@ public sealed class ScrapeEngine
         return IsChatGptUsage(service) ? "https://chatgpt.com/settings/billing" : null;
     }
 
+    internal static SubscriptionInfo? MergeSubscriptionInfo(SubscriptionInfo? usage, SubscriptionInfo? billing)
+    {
+        if (usage == null) return billing;
+        if (billing == null) return usage;
+        return new SubscriptionInfo
+        {
+            PlanName = usage.PlanName ?? billing.PlanName,
+            ExpireAt = billing.ExpireAt ?? usage.ExpireAt,
+            AutoRenew = billing.AutoRenew ?? usage.AutoRenew,
+        };
+    }
+
     private IEnumerable<BrowserSession> AllSessions()
     {
         yield return _shared;
@@ -324,7 +336,7 @@ public sealed class ScrapeEngine
                         // 回不去就在当前页 best-effort 扫一次
                     }
                 }
-                if (fetchSubscription && string.IsNullOrWhiteSpace(subscriptionUrl))
+                if (fetchSubscription && (string.IsNullOrWhiteSpace(subscriptionUrl) || IsChatGptUsage(service)))
                 {
                     result.Subscription = await ScanSubscriptionAsync(wv, service, ct);
                     if (result.Subscription != null)
@@ -344,7 +356,8 @@ public sealed class ScrapeEngine
                     {
                         // 订阅页打不开不影响配额结果，仍尝试在当前页扫一次
                     }
-                    result.Subscription = await ScanSubscriptionAsync(wv, service, ct);
+                    var billingSubscription = await ScanSubscriptionAsync(wv, service, ct);
+                    result.Subscription = MergeSubscriptionInfo(result.Subscription, billingSubscription);
                     if (result.Subscription != null)
                         result.SubscriptionFetchedAt = DateTimeOffset.Now;
                 }
@@ -528,7 +541,7 @@ public sealed class ScrapeEngine
         }
     }
 
-    /// <summary>订阅信息智能扫描：在页面全文（含同源 iframe）里识别到期时间与自动续费状态。
+    /// <summary>订阅信息智能扫描：在页面全文（含同源 iframe）里识别当前方案、到期时间与自动续费状态。
     /// 扫描不到时按「额外等待秒数」轮询重试（SPA 异步渲染）。</summary>
     internal async Task<SubscriptionInfo?> ScanSubscriptionAsync(CoreWebView2 wv, ServiceConfig service, CancellationToken ct)
     {
@@ -587,13 +600,16 @@ public sealed class ScrapeEngine
                 }
               }
             }
-            return JSON.stringify({ expire: expire, auto: auto });
-          } catch (e) { return JSON.stringify({ expire: "", auto: "" }); }
+            var plan = "";
+            var pm = t.match(/(?:^|\r?\n)\s*(?:Your plan|你的方案|你的计划)\s*\r?\n\s*(ChatGPT\s+(?:Free|Plus|Pro|Team|Business|Enterprise)(?:\s+\d+)?)\s*(?:\r?\n|$)/i);
+            if (pm) plan = pm[1].replace(/\s+/g, " ").trim();
+            return JSON.stringify({ expire: expire, auto: auto, plan: plan });
+          } catch (e) { return JSON.stringify({ expire: "", auto: "", plan: "" }); }
         })()
         """;
 
         var deadline = DateTime.Now + TimeSpan.FromSeconds(Math.Max(2, service.ExtraWaitSeconds));
-        string expireText = "", autoText = "";
+        string expireText = "", autoText = "", planText = "";
         while (true)
         {
             ct.ThrowIfCancellationRequested();
@@ -602,17 +618,20 @@ public sealed class ScrapeEngine
                 using var doc = JsonDocument.Parse(await EvalStringAsync(wv, js));
                 var scannedExpire = doc.RootElement.GetProperty("expire").GetString();
                 var scannedAuto = doc.RootElement.GetProperty("auto").GetString();
+                var scannedPlan = doc.RootElement.TryGetProperty("plan", out var plan) ? plan.GetString() : null;
                 if (!string.IsNullOrEmpty(scannedExpire)) expireText = scannedExpire;
                 if (!string.IsNullOrEmpty(scannedAuto)) autoText = scannedAuto;
+                if (!string.IsNullOrEmpty(scannedPlan)) planText = scannedPlan;
             }
             catch { /* 本轮扫描失败，按超时重试 */ }
 
             // Renewal state can render before the expiry; do not cache a partial result for six hours.
-            if ((!string.IsNullOrEmpty(expireText) && !string.IsNullOrEmpty(autoText)) || DateTime.Now >= deadline)
+            bool freePlan = planText.Contains("Free", StringComparison.OrdinalIgnoreCase);
+            if (freePlan || (!string.IsNullOrEmpty(expireText) && !string.IsNullOrEmpty(autoText)) || DateTime.Now >= deadline)
             {
-                if (string.IsNullOrEmpty(expireText) && string.IsNullOrEmpty(autoText)) return null;
+                if (string.IsNullOrEmpty(expireText) && string.IsNullOrEmpty(autoText) && string.IsNullOrEmpty(planText)) return null;
                 var now = DateTime.Now;
-                var info = new SubscriptionInfo();
+                var info = new SubscriptionInfo { PlanName = string.IsNullOrEmpty(planText) ? null : planText };
                 if (!string.IsNullOrEmpty(expireText))
                 {
                     info.ExpireAt = System.Text.RegularExpressions.Regex.IsMatch(expireText, @"^\d{1,4}$")
@@ -620,7 +639,7 @@ public sealed class ScrapeEngine
                         : ResetTimeParser.Parse(expireText, now);
                 }
                 info.AutoRenew = autoText switch { "on" => true, "off" => false, _ => null };
-                return info.ExpireAt == null && info.AutoRenew == null ? null : info;
+                return info.ExpireAt == null && info.AutoRenew == null && info.PlanName == null ? null : info;
             }
             await Task.Delay(TimeSpan.FromMilliseconds(500), ct);
         }

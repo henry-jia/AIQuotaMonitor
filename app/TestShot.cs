@@ -234,7 +234,7 @@ public static class TestShot
         var a = new ServiceConfig { Id = "sample-a", Name = "星言 Pro", Url = "https://example.com/usage" };
         var b = new ServiceConfig { Id = "sample-b", Name = "云悟 Team", Url = "https://example.com/panel" };
         var c = new ServiceConfig { Id = "sample-c", Name = "智海 Max", Url = "https://example.com/console" };
-        var d = new ServiceConfig { Id = "sample-d", Name = "澹月 Lite", Url = "https://example.com/lite" };
+        var d = new ServiceConfig { Id = "sample-d", Name = "澹月 Free", Url = "https://chatgpt.com/settings/usage" };
         var e = new ServiceConfig { Id = "sample-e", Name = "智海 Air", Url = "https://example.com/air" };
         var f = new ServiceConfig { Id = "sample-f", Name = "玄圃 API", Url = "https://example.com/api" };
         var g = new ServiceConfig { Id = "sample-g", Name = "沧海 Beta", Url = "https://example.com/beta", Paused = true };
@@ -284,6 +284,7 @@ public static class TestShot
                 Status = ScrapeStatus.Ok,
                 StaleError = I18n.T("test_sample_error"),
                 Time = DateTimeOffset.Now.AddMinutes(-65),
+                Subscription = new SubscriptionInfo { PlanName = "ChatGPT Free" },
                 Rules = new List<RuleResult>
                 {
                     new() { Label = "5 小时用量", Percent = 55, Detail = "2.7 / 5 小时", ResetText = "2 小时后重置", ResetAt = DateTime.Now.AddHours(2) },

@@ -16,14 +16,14 @@ Windows 11 桌面小工具：把多个 AI 套餐的配额（5 小时用量、7 �
 
 ![横向布局](preview_horizontal.png)
 
-## v1.8.6 更新
+## v1.8.7 更新
 
-- [下载 v1.8.6 Windows x64 单文件](https://github.com/henry-jia/AIQuotaMonitor/releases/download/v1.8.6/AIQuotaMonitor.exe) · [GitHub Release](https://github.com/henry-jia/AIQuotaMonitor/releases/tag/v1.8.6)。无需安装 .NET，运行时需要 WebView2 Runtime。
-- **自动刷新恢复**。单次服务抓取现在有总超时；Codex 或 WebView2 调用卡死时，不再阻塞后续 Kimi、智谱等服务的自动刷新。
-- **失败可见并自动重试**。超时后自动重建浏览器会话，卡片保留上次成功数据并显示警告，后续刷新自动重试。
-- **登录态保存更稳健**。Cookie 保存支持取消，原子写入使用独立临时文件，避免超时恢复后新旧浏览器会话互相阻塞。
+- [下载 v1.8.7 Windows x64 单文件](https://github.com/henry-jia/AIQuotaMonitor/releases/download/v1.8.7/AIQuotaMonitor.exe) · [GitHub Release](https://github.com/henry-jia/AIQuotaMonitor/releases/tag/v1.8.7)。无需安装 .NET，运行时需要 WebView2 Runtime。
+- **ChatGPT Free 账户标签**。Usage 页为 `ChatGPT Free` 的账户会在卡片订阅行显示琥珀色 `Free` 徽章；Plus 等付费账户保持不变。
+- **方案信息可靠合并**。Usage 页的当前方案与 Billing 页的到期、续费信息合并，订阅缓存与上次成功数据都会保留 Free 状态。
+- **无需迁移配置**。已有 ChatGPT 服务无需修改，升级后下一次订阅刷新自动显示 Free 状态。
 
-完整说明见 [v1.8.6 发布说明](docs/releases/v1.8.6.md)。Kimi 登录与刷新状态改进见 [v1.8.5 发布说明](docs/releases/v1.8.5.md)。
+完整说明见 [v1.8.7 发布说明](docs/releases/v1.8.7.md)。自动刷新卡死恢复见 [v1.8.6 发布说明](docs/releases/v1.8.6.md)。
 
 ## 功能一览
 
@@ -47,6 +47,7 @@ Windows 11 桌面小工具：把多个 AI 套餐的配额（5 小时用量、7 �
 - WebView2 默认使用共享用户数据目录（`%LOCALAPPDATA%\AIQuotaMonitor\WebView2UserData`），**同一域名只需登录一次**；服务在设置里勾选「**独立会话（同站点多账号）**」后改用独立 profile 与独立 Cookie 存储，**同一供应商可挂多个账号**并排监控（各自登录一次）
 - **赠送重置次数**（Codex「Usage limit resets」、智谱「用量重置额度」）：卡片显示可用次数与最早到期时间（24 小时内变黄提醒）；智谱每条的到期时间在「重置管理」弹层里，抓取时自动点开读取再关闭；已过期的次数自动隐藏
 - **Codex Credits 监控**：在每周用量下显示绿色余额条、累计消耗与自动充值状态；每个服务可单独设置 **Credits 上限**（默认 **62500**）。流水增量保存在本机，悬停查看近 7 天非零日用量，点击查看可调整日期范围的按天图表
+- **ChatGPT Free 标识**：自动读取 Usage 页的当前方案，Free 账户在订阅行显示琥珀色 `Free` 徽章；与 Billing 到期/续费信息合并，并随订阅缓存和上次成功数据保留
 
 ## 快速开始
 

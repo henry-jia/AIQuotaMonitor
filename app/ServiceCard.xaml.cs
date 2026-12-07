@@ -39,6 +39,9 @@ public partial class ServiceCard : UserControl
         CardLoginButton.ToolTip = I18n.T("go_login");
         System.Windows.Automation.AutomationProperties.SetName(CardLoginButton, I18n.T("go_login"));
         PausedBadge.Text = I18n.T("paused_badge");
+        FreePlanBadgeText.Text = I18n.T("free_plan_badge");
+        FreePlanBadge.ToolTip = I18n.T("free_plan_tip");
+        System.Windows.Automation.AutomationProperties.SetName(FreePlanBadge, I18n.T("free_plan_tip"));
         CardPauseButton.ToolTip = I18n.T(_paused ? "resume_this_service" : "pause_this_service");
         NeedLoginText.Text = I18n.T("need_login_hint");
         NeedLoginButton.Content = I18n.T("go_login");
@@ -164,6 +167,7 @@ public partial class ServiceCard : UserControl
         NeedLoginPanel.Visibility = Visibility.Collapsed;
         ErrorPanel.Visibility = Visibility.Collapsed;
         BonusText.Visibility = Visibility.Collapsed;
+        FreePlanBadge.Visibility = Visibility.Collapsed;
         RefreshTimeText.Visibility = Visibility.Collapsed;
         RowsPanel.Children.Add(new TextBlock
         {
@@ -179,6 +183,7 @@ public partial class ServiceCard : UserControl
         _service = svc;
         _theme = ColorTheme.Resolve(cfg);
         SetHeader(svc);
+        BindPlanBadge(svc, result.Subscription);
         BindSubscription(result.Subscription);
         BindBonusResets(result.BonusResets, cfg);
         // 最后刷新时间：今天只显示时分，跨天带日期（强迫症友好）
@@ -279,6 +284,14 @@ public partial class ServiceCard : UserControl
         Dot.Fill = new SolidColorBrush(_theme.Accent);
         NameText.Text = svc.Name;
         NameText.ToolTip = I18n.T("open_usage_tip");
+    }
+
+    private void BindPlanBadge(ServiceConfig service, SubscriptionInfo? subscription)
+    {
+        bool isFree = ScrapeEngine.IsChatGptUsage(service) &&
+            string.Equals(subscription?.PlanName, "ChatGPT Free", StringComparison.OrdinalIgnoreCase);
+        FreePlanBadge.Visibility = isFree ? Visibility.Visible : Visibility.Collapsed;
+        FreePlanBadge.ToolTip = isFree ? I18n.T("free_plan_tip") : null;
     }
 
     /// <summary>订阅信息行：「N 天后到期 · 自动续费 开/关」，临近到期变色提醒。</summary>
